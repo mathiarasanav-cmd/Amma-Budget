@@ -91,6 +91,18 @@ h1 small { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--m)
 .fld input, .fld select { display: block; width: 100%; box-sizing: border-box; font: inherit; font-size: 20px; color: #111; border: 2px solid var(--line); border-radius: 12px; padding: 10px; margin-top: 3px; background: #fff; }
 .bookbtn { width: 100%; border: 2px solid #0d7a5f; color: #0d7a5f; background: #fff; border-radius: 16px; font: inherit; font-weight: 800; font-size: 19px; padding: 12px; margin-bottom: 12px; }
 .bookbtn:active, .chipb:active { transform: scale(.97); }
+/* ---------- family buttons (11 Dec 2026, Mathi: overall household spends + family short / spare) ---------- */
+.fam2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.fam2 button { border: 0; border-radius: 18px; padding: 14px 10px; font: inherit; font-weight: 800; font-size: 16px; line-height: 1.3; color: #fff; box-shadow: 0 8px 20px -10px rgba(0,0,0,.45); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.fam2 button .i { font-size: 28px; } .fam2 button small { font-weight: 600; font-size: 13px; opacity: .9; }
+.fam2 .fh { background: linear-gradient(150deg, #1b6fd1, #3b8ff0); } .fam2 .ff { background: linear-gradient(150deg, #0a5a44, #12a376); } .fam2 .ff.neg { background: linear-gradient(150deg, #a3241c, #e0513f); }
+.fam2 button:active { transform: scale(.97); }
+.fbig { text-align: center; border-radius: 18px; padding: 16px; margin: 8px 0 14px; color: #fff; background: linear-gradient(150deg, #0a5a44, #12a376); }
+.fbig.neg { background: linear-gradient(150deg, #a3241c, #e0513f); } .fbig.blue { background: linear-gradient(150deg, #1b6fd1, #3b8ff0); }
+.fbig .k { font-size: 16px; font-weight: 700; opacity: .92; } .fbig .v { font-size: 36px; font-weight: 800; letter-spacing: -.01em; } .fbig .s { font-size: 14px; opacity: .9; }
+.frow { display: flex; justify-content: space-between; align-items: center; padding: 11px 6px; border-bottom: 1px solid var(--line); font-size: 18px; } .frow b { font-weight: 800; }
+.frow.in b { color: var(--g); } .frow.out b { color: #c62828; } .frow small { display: block; color: var(--m); font-size: 13px; }
+.fnote { font-size: 13px; color: var(--m); text-align: center; margin: 10px 0 4px; }
 /* ---------- polish (v3l) ---------- */
 :root { --g: #0e7458; --gd: #0a5a44; --g2: #e4f3ec; --bg: #f2f4f1; --t: #17201b; --m: #66736d; --line: #e2e7e3;
         --sh: 0 1px 2px rgba(16,40,30,.06), 0 8px 22px rgba(16,40,30,.07); }
@@ -430,7 +442,7 @@ function render() {
     '<button class="act cam" id="bCam"><span class="i">📷</span><span>பேப்பர்</span></button></div>' +
     '<div class="typebox" id="tbox"><textarea id="tin" rows="2" placeholder="எ.கா. 500 rs 1 kg mutton vaanginen"></textarea><button id="tgo">சரி</button></div>' +
     '<details class="tips"><summary>💡 எப்படி சொல்லலாம்? (எடுத்துக்காட்டுகள்)</summary><div><b>🙋 கேள்விகள்:</b> "இன்னைக்கு எவ்வளவு செலவு?" · "போன மாசம் எவ்வளவு?" · "இந்த மாசம் மட்டன் எவ்வளவு?" · "போன மாசம் இந்த மாசம் மட்டன் கிலோ விலை?" · "கையில எவ்வளவு இருக்கு?"<br><b>✍️ பதிவு:</b><br>"மதி 5000 கொடுத்தான்"<br>"250 காய்கறி வாங்கினேன்"<br>"தாத்தா கிட்ட 1000 கொடுத்தேன் மளிகை வாங்க"<br>"பாக்கியா கிட்ட 500 கொடுத்தேன்"<br>"நேத்து 200 காய்கறி"<br>"20ஆம் தேதி 450 மருந்து"<br>"தாத்தா 780 மளிகை, 30 டீ, 100 பெட்ரோல், 90 மீதி"</div></details>' +
-    '<button class="bookbtn" id="bBook">📒 எல்லா கணக்கும் பார்க்க / திருத்த</button>';
+    famBtns() + '<button class="bookbtn" id="bBook">📒 எல்லா கணக்கும் பார்க்க / திருத்த</button>';
   open.forEach(function (e) {
     h += '<div class="sw" data-sw="err:' + e.ID + '"><div class="bg"><span class="l">🎤 என்ன வாங்கினார்?</span><span class="r">விவரம் வேண்டாம் ✕</span></div>' +
       '<div class="fg card errand"><div class="t">🧾 ' + esc(idam(e.Person)) + ' ' + inr(e.Given) + ' கொடுத்தீர்கள் (' + dayLabel(e.Date) + ')' + (e.List ? ' – ' + esc(e.List) : '') + '</div>' +
@@ -458,6 +470,8 @@ function render() {
   $('app').innerHTML = h;
   $('bMic').onclick = function () { DETAIL = null; listen(); };
   $('bBook').onclick = function () { VIEW = 'book'; BOOK.m = today().slice(0, 7); render(); window.scrollTo(0, 0); };
+  if ($('bFamHome')) $('bFamHome').onclick = famHome;
+  if ($('bFamBal')) $('bFamBal').onclick = famBal;
   if ($('mcard')) {
     var heard = function () { ls('amma_spoken', today()); if (wk) ls('amma_week', today()); };
     $('mcard').onclick = function (ev) { if (ev.target.closest('#wkOpen')) { weekSheet(1); return; } speak(mb, heard); };
@@ -695,6 +709,40 @@ function setCash(v) {
 
 /* ---------- sheet helpers ---------- */
 function sheet(html) { close(); var s = document.createElement('div'); s.className = 'sheet'; s.id = 'sheet'; s.innerHTML = '<div class="pane">' + html + '</div>'; s.onclick = function (e) { if (e.target === s) close(); }; document.body.appendChild(s); }
+/* ---------- family buttons (11 Dec 2026): read-only numbers the Finance app writes into Settings ▸ FamilyMonth ---------- */
+var FAM_TA = { 'House rent': 'வீட்டு வாடகை', 'EB (electricity)': 'மின்சாரம் (EB)', 'Airtel postpaid': 'Airtel போன்', 'Household expenses': 'வீட்டு செலவு (அம்மா)', 'Appa': 'அப்பா', 'Bakkiya': 'பாக்கியா', 'Bakkiya prepaid': 'பாக்கியா ரீசார்ஜ்', 'Medicine': 'மருந்து', 'Rithika Dress': 'ரித்திகா உடை', 'Rithika Toys': 'ரித்திகா பொம்மை', 'Broadband (6+1 months)': 'இன்டர்நெட்' };
+function famTa(s) { return FAM_TA[s] || s; }
+function famData() {
+  var r = (D && D.Settings || []).find(function (x) { return x.Key === 'FamilyMonth'; }); if (!r) return null;
+  try { var f = JSON.parse(r.Value); return f && f.fam ? f : null; } catch (e) { return null; }
+}
+function famMon(ym) { return MN[+String(ym).slice(5, 7) - 1] || ''; }
+function famBtns() {
+  var f = famData(); if (!f) return '';
+  var res = Math.round(f.fam.res);
+  return '<div class="fam2"><button class="fh" id="bFamHome"><span class="i">🏠</span>வீட்டு மொத்த செலவு<small>' + inr(f.home.total) + '</small></button>' +
+    '<button class="ff' + (res < 0 ? ' neg' : '') + '" id="bFamBal"><span class="i">⚖️</span>குடும்ப கணக்கு<small>' + (res < 0 ? 'பற்றாக்குறை ' + inr(res) : 'மிச்சம் ' + inr(res)) + '</small></button></div>';
+}
+function famUpd(f) { return '<div class="fnote">' + famMon(f.ym) + ' மாதம் · மதியின் கணக்கிலிருந்து' + (f.at ? ' · ' + esc(f.at) : '') + '</div>'; }
+function famHome() {
+  var f = famData(); if (!f) return;
+  sheet('<h2>🏠 ' + famMon(f.ym) + ' – வீட்டு மொத்த செலவு</h2>' +
+    '<div class="fbig blue"><div class="k">இந்த மாதம் மொத்தம்</div><div class="v">' + inr(f.home.total) + '</div><div class="s">வாடகை, கரண்ட், போன் + வீட்டு செலவு எல்லாம் சேர்த்து</div></div>' +
+    (f.home.items || []).map(function (x) { return '<div class="frow out"><span>' + esc(famTa(x.n)) + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + '</span><b>' + inr(x.a) + '</b></div>'; }).join('') +
+    famUpd(f) + '<div class="btns"><button class="ok" data-x>சரி</button></div>');
+}
+function famBal() {
+  var f = famData(); if (!f) return;
+  var g = f.fam, res = Math.round(g.res);
+  sheet('<h2>⚖️ ' + famMon(f.ym) + ' – குடும்ப கணக்கு</h2>' +
+    '<div class="fbig' + (res < 0 ? ' neg' : '') + '"><div class="k">' + (res < 0 ? 'இந்த மாதம் பற்றாக்குறை' : 'இந்த மாதம் மிச்சம்') + '</div><div class="v">' + (res < 0 ? '' : '+') + inr(res) + '</div><div class="s">' + (res < 0 ? 'வருவதை விட செலவு அதிகம்' : 'செலவு போக மீதம்') + '</div></div>' +
+    '<div class="frow in"><span>சம்பளம்<small>' + esc(g.who || 'பாக்கியா + அப்பா') + '</small></span><b>+' + inr(g.sal) + '</b></div>' +
+    '<div class="frow out"><span>லோன் EMI</span><b>' + inr(-g.emi) + '</b></div>' +
+    '<div class="frow out"><span>வீட்டு செலவு<small>வாடகை, கரண்ட் + வீட்டு செலவு</small></span><b>' + inr(-g.home) + '</b></div>' +
+    (g.other ? '<div class="frow out"><span>மற்ற செலவு</span><b>' + inr(-g.other) + '</b></div>' : '') +
+    '<div class="frow" style="border:0"><span><b>மீதம்</b></span><b style="color:' + (res < 0 ? '#c62828' : 'var(--g)') + '">' + (res < 0 ? '' : '+') + inr(res) + '</b></div>' +
+    famUpd(f) + '<div class="btns"><button class="ok" data-x>சரி</button></div>');
+}
 function close() { var s = $('sheet'); if (s) s.remove(); if (REC) { try { REC.abort(); } catch (e) {} REC = null; } }
 function busy(t) { sheet('<div class="busy"><div class="spin"></div>' + esc(t) + '</div>'); }
 function fail(e) {
